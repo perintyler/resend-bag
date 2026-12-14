@@ -1,4 +1,5 @@
-import { type ToolContext } from "@barry-rocks/sdk/bags";
+import { Barry } from "@barry-rocks/sdk";
+import { type ToolContext } from "@barry-rocks/sdk/tools";
 import { defineTool } from "@barry-rocks/sdk/tools";
 import { z } from "zod";
 import { EmailClient } from "./client.js";
@@ -15,12 +16,12 @@ export function requireEnv(name: string): string {
 }
 
 // BARRY_EMAIL_ADDRESS is the sender identity (config, not a secret). The Resend
-// API key is a per-profile secret resolved from context.secrets (see manifest).
+// API key is a per-profile secret resolved from the bag SDK accessor (see manifest).
 // Both are read when a tool runs, never at import: Barry imports this module to
 // read tool definitions in processes that may not have the bag's environment.
 
-function emailClient(context?: ToolContext): EmailClient {
-  const key = context?.secrets.RESEND_API_KEY;
+async function emailClient(context?: ToolContext): Promise<EmailClient> {
+  const key = (await Barry.bag("resend").secret("RESEND_API_KEY"));
   if (!key) {
     throw new Error("RESEND_API_KEY not set. Add it to the active profile's secrets (from resend.com).");
   }
@@ -51,9 +52,10 @@ export const sendEmail = defineTool({
       .optional()
       .describe("File attachments (reads from local filesystem)"),
   },
+  paths: ["attachments[].path"],
   handler: async ({ to, subject, body, cc, bcc, replyTo, html, attachments }, context) => {
     const from = requireEnv("BARRY_EMAIL_ADDRESS");
-    const client = emailClient(context);
+    const client = (await emailClient(context));
 
     const emailAttachments = attachments?.length
       ? await Promise.all(
@@ -91,8 +93,9 @@ export const emailStatus = defineTool({
   description: "Check the status of the email service configuration",
   secrets: ["RESEND_API_KEY"],
   schema: {},
+  paths: [],
   handler: async (_params, context) => {
-    const configured = !!context?.secrets.RESEND_API_KEY;
+    const configured = !!(await Barry.bag("resend").secret("RESEND_API_KEY"));
     return {
       configured,
       apiKey: configured ? "Set" : "Not set",

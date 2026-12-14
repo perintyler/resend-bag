@@ -22,6 +22,7 @@ export const listSpamSenders = defineTool({
   name: "list_spam_senders",
   description: "List all spam sender patterns used to auto-classify incoming mail as spam.",
   schema: {},
+  paths: [],
   handler: async () => {
     const db = getD1();
     const rows = await db.query<SpamSenderRow>(
@@ -45,6 +46,7 @@ export const addSpamSender = defineTool({
   schema: {
     pattern: z.string().min(1).describe("Spam sender pattern (email or domain like '@example.com')"),
   },
+  paths: [],
   handler: async ({ pattern }) => {
     const db = getD1();
     await db.execute(
@@ -63,6 +65,7 @@ export const removeSpamSender = defineTool({
   schema: {
     id: z.string().describe("Spam sender pattern ID (UUID) to remove"),
   },
+  paths: [],
   handler: async ({ id }) => {
     const db = getD1();
     const { changes } = await db.execute("DELETE FROM spam_senders WHERE id = ?", [id]);
@@ -80,6 +83,7 @@ export const markAsSpam = defineTool({
     id: z.string().describe("Email ID (UUID) to mark as spam"),
     add_sender: z.boolean().default(true).describe("Also add sender to spam list (default: true)"),
   },
+  paths: [],
   handler: async ({ id, add_sender }) => {
     const db = getD1();
 

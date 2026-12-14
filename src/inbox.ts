@@ -51,6 +51,7 @@ export const listEmails = defineTool({
     spam: z.boolean().default(false).describe("If true, show spam folder instead of inbox"),
     unread_only: z.boolean().default(false).describe("If true, only show unread emails"),
   },
+  paths: [],
   handler: async ({ limit, offset, spam, unread_only }) => {
     const db = getD1();
     const conditions: string[] = [`spam = ${spam ? 1 : 0}`];
@@ -90,6 +91,7 @@ export const readEmail = defineTool({
     id: z.string().describe("Email ID (UUID)"),
     format: z.enum(["text", "html"]).default("text").describe("Body format to return. Default: text (safer). Use html only when needed."),
   },
+  paths: [],
   handler: async ({ id, format }) => {
     const db = getD1();
     const r2 = getR2();
@@ -146,6 +148,7 @@ export const searchEmails = defineTool({
     before: z.string().optional().describe("Filter emails received before this ISO date"),
     limit: z.number().min(1).max(100).default(25).describe("Max results"),
   },
+  paths: [],
   handler: async ({ from, subject, since, before, limit }) => {
     const db = getD1();
     const conditions: string[] = ["spam = 0"];
@@ -198,6 +201,7 @@ export const markEmailRead = defineTool({
     id: z.string().describe("Email ID (UUID)"),
     read: z.boolean().describe("true = mark read, false = mark unread"),
   },
+  paths: [],
   handler: async ({ id, read }) => {
     const db = getD1();
     const { changes } = await db.execute("UPDATE emails SET read = ? WHERE id = ?", [read ? 1 : 0, id]);
@@ -214,6 +218,7 @@ export const deleteEmail = defineTool({
   schema: {
     id: z.string().describe("Email ID (UUID) to delete"),
   },
+  paths: [],
   handler: async ({ id }) => {
     const db = getD1();
     const r2 = getR2();
@@ -238,6 +243,7 @@ export const replyEmail = defineTool({
     body: z.string().min(1).describe("Reply body (plain text)"),
     html: z.boolean().optional().describe("If true, body is HTML"),
   },
+  paths: [],
   handler: async ({ id, body, html }) => {
     const from = requireEnv("BARRY_EMAIL_ADDRESS");
     const db = getD1();
@@ -271,6 +277,7 @@ export const forwardEmail = defineTool({
     to: z.string().email().describe("Recipient email address"),
     comment: z.string().optional().describe("Optional message to prepend to forwarded content"),
   },
+  paths: [],
   handler: async ({ id, to, comment }) => {
     const from = requireEnv("BARRY_EMAIL_ADDRESS");
     const db = getD1();

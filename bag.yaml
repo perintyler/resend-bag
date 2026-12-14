@@ -1,2 +1,20 @@
 name: resend
 description: Email sending and inbox management via Resend
+bounds:
+  email-myself:
+    description: "Read Resend inbox and send email only to perintyler@gmail.com"
+    tools:
+      allow:
+        - resend:send_email
+        - resend:list_emails
+        - resend:read_email
+        - resend:search_emails
+    inputs:
+      resend:send_email:
+        to:
+          allow: ["perintyler@gmail.com"]
+secrets:
+  RESEND_API_KEY:
+    in: vault
+    item: RESEND_API_KEY
+    field: password
